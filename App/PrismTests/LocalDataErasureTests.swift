@@ -45,7 +45,7 @@ struct LocalDataErasureTests {
         let finder = SleepPlaceFinder(url: visitsURL, manual: nights, calendar: calendar)
         let evening = calendar.startOfDay(for: day).addingTimeInterval(-5 * 3_600)
         finder.record(SleepVisit(arrival: evening, departure: evening.addingTimeInterval(13 * 3_600),
-                                 latitude: home.latitude, longitude: home.longitude, accuracy: 30))
+                                 latitude: home.latitude, longitude: home.longitude, accuracy: 30), now: day)
         finder.refresh(nights: [DateInterval(start: evening.addingTimeInterval(4 * 3_600), duration: 8 * 3_600)], now: day)
         let place = try #require(finder.places.first)
         finder.name(place, "Home")

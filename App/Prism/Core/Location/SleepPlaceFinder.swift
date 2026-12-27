@@ -120,9 +120,9 @@ final class SleepPlaceFinder {
     // MARK: Changes
 
     /// A visit from Core Location, or one made up for the simulator.
-    func record(_ visit: SleepVisit) {
+    func record(_ visit: SleepVisit, now: Date = Date()) {
         merge(visit)
-        prune(now: Date())
+        prune(now: now)
         save()
     }
 

@@ -115,7 +115,7 @@ struct SleepPlaceDetectionTests {
         let finder = SleepPlaceFinder(url: nil, manual: store, calendar: calendar)
         let nights = (0..<3).map(night)
         for n in nights {
-            finder.record(visit(home, from: n.start.addingTimeInterval(-3_600), to: n.end.addingTimeInterval(3_600)))
+            finder.record(visit(home, from: n.start.addingTimeInterval(-3_600), to: n.end.addingTimeInterval(3_600)), now: day)
         }
         finder.refresh(nights: nights, now: day)
         let place = try #require(finder.pending)
@@ -140,7 +140,7 @@ struct SleepPlaceDetectionTests {
         #expect(finder.places.map(\.name) == ["Sam's"])
         #expect(finder.visits.isEmpty)
         // Found again later, a forgotten place stays forgotten.
-        finder.record(visit(self.home, from: nights[2].start, to: nights[2].end))
+        finder.record(visit(self.home, from: nights[2].start, to: nights[2].end), now: day)
         finder.refresh(nights: nights, now: day)
         #expect(finder.places.map(\.name) == ["Sam's"])
     }

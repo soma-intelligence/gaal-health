@@ -87,11 +87,19 @@ struct StyleGuardTests {
     /// Where the rules are written: beside the Xcode project here, one folder
     /// up in the public repository, where the project sits in `App/`. Never
     /// further, so a stray file above the repository cannot stand in for it.
-    static var rulesFile: URL? {
+    static var rulesFile: URL? { locate(guideNames) }
+
+    /// The first of `paths` that exists, each tried beside the Xcode project
+    /// and then one folder up, for the same two layouts as ``rulesFile``.
+    static func locate(_ paths: [String]) -> URL? {
         [root, root.deletingLastPathComponent()]
-            .flatMap { folder in guideNames.map { folder.appendingPathComponent($0) } }
+            .flatMap { folder in paths.map { folder.appendingPathComponent($0) } }
             .first { FileManager.default.fileExists(atPath: $0.path) }
     }
+
+    /// The notices file: the export's overlay here, the root in the public
+    /// repository.
+    static var noticeFile: URL? { locate(["open-source/overlay/NOTICE.md", "NOTICE.md"]) }
 
     // MARK: - Walking the repository
 

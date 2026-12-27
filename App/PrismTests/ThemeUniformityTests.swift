@@ -114,10 +114,14 @@ struct ThemeUniformityTests {
 
     /// An exception that no longer matches anything is a hole someone can
     /// walk a new literal through. Each entry has to keep earning its place.
+    /// An entry whose file is not here is left alone: the public repository
+    /// does not carry every file the exceptions name.
     @Test("Every exception still matches a line")
     func exceptionsAreLive() {
         let used = Set(ThemeScan.allowed.map(\.exception))
-        let stale = ThemeScan.exceptions.indices.filter { !used.contains($0) }
+        let files = Set(ThemeScan.sources.map { ($0.relative as NSString).lastPathComponent })
+        let stale = ThemeScan.exceptions.indices
+            .filter { !used.contains($0) && (ThemeScan.exceptions[$0].file == "*" || files.contains(ThemeScan.exceptions[$0].file)) }
             .map { "\(ThemeScan.exceptions[$0].file) \(ThemeScan.exceptions[$0].contains)" }
         #expect(stale.isEmpty, "stale exceptions: \(stale)")
     }
@@ -413,7 +417,10 @@ enum ThemeScan {
 
     static let sources: [Source] = {
         let app = StyleGuardTests.root.appendingPathComponent("Prism")
-        let package = soma.appendingPathComponent("SomaUI/Sources/SomaUI")
+        // Beside the app's repository, or in `Packages` in the public one.
+        guard let package = StyleGuardTests.locate(["SomaUI/Sources/SomaUI", "Packages/SomaUI/Sources/SomaUI"]) else {
+            fatalError("SomaUI's sources were not found, so its bypasses would go uncounted")
+        }
         var found: [Source] = []
         for (base, isApp) in [(app, true), (package, false)] {
             for file in TypographyGuardTests.swiftFiles(under: base).sorted(by: { $0.path < $1.path }) {
